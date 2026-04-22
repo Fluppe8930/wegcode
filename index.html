@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <title>Wegcode GOCA Oefen</title>
+  <style>
+    body { font-family: Arial; background:#f3f4f6; display:flex; justify-content:center; align-items:center; height:100vh; }
+    .card { background:white; padding:20px; border-radius:16px; width:350px; text-align:center; box-shadow:0 10px 25px rgba(0,0,0,0.1);} 
+    button { width:100%; padding:10px; margin-top:8px; border:none; border-radius:8px; cursor:pointer; }
+    .correct { background:green; color:white; }
+    .wrong { background:#ddd; }
+    img { width:250px; height:250px; cursor:pointer; border:1px solid #ccc; border-radius:10px; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h3 id="question"></h3>
+  <p id="timer"></p>
+  <img id="image" />
+  <div id="answers"></div>
+  <button onclick="nextQuestion()">Volgende vraag</button>
+  <p id="score"></p>
+</div>
+
+<script>
+const images = {
+  complex1: `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><rect width='300' height='300' fill='white'/><rect x='0' y='130' width='300' height='40' fill='gray'/><rect x='130' y='0' width='40' height='300' fill='gray'/><rect x='40' y='140' width='30' height='20' fill='blue'/><rect x='150' y='60' width='20' height='30' fill='red'/><circle cx='120' cy='200' r='8' fill='green'/></svg>`,
+  complex2: `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><rect width='300' height='300' fill='white'/><rect x='0' y='130' width='300' height='40' fill='gray'/><rect x='80' y='140' width='30' height='20' fill='blue'/><rect x='200' y='140' width='40' height='25' fill='orange'/></svg>`,
+  complex3: `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><rect width='300' height='300' fill='white'/><rect x='0' y='130' width='300' height='40' fill='gray'/><rect x='140' y='130' width='10' height='40' fill='white'/><rect x='160' y='130' width='10' height='40' fill='white'/><rect x='60' y='140' width='30' height='20' fill='blue'/><circle cx='150' cy='110' r='8' fill='black'/><circle cx='200' cy='150' r='8' fill='green'/></svg>`
+};
+
+const questions = [
+  {
+    question: "Kruispunt zonder borden: wie eerst?",
+    image: images.complex1,
+    options: ["Rechts", "Links", "Jij"],
+    correct: 0
+  },
+  {
+    question: "Links afslaan met bus van voren",
+    image: images.complex2,
+    options: ["Jij", "Bus", "Samen"],
+    correct: 1
+  },
+  {
+    question: "Zebrapad met voetganger",
+    image: images.complex3,
+    options: ["Doorrijden", "Vertragen", "Stoppen"],
+    correct: 2
+  }
+];
+
+let index = 0;
+let score = 0;
+let time = 30;
+let showAnswer = false;
+
+function loadQuestion() {
+  const q = questions[index];
+  document.getElementById("question").innerText = q.question;
+  document.getElementById("image").src = q.image;
+  const answersDiv = document.getElementById("answers");
+  answersDiv.innerHTML = "";
+
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.innerText = opt;
+    if (showAnswer) {
+      btn.className = i === q.correct ? "correct" : "wrong";
+    }
+    answersDiv.appendChild(btn);
+  });
+
+  document.getElementById("score").innerText = "Score: " + score;
+}
+
+function nextQuestion() {
+  index = (index + 1) % questions.length;
+  showAnswer = false;
+  time = 30;
+  loadQuestion();
+}
+
+document.getElementById("image").onclick = () => {
+  if (!showAnswer) score++;
+  showAnswer = true;
+  loadQuestion();
+};
+
+setInterval(() => {
+  time--;
+  document.getElementById("timer").innerText = "Tijd: " + time + "s";
+  if (time <= 0) nextQuestion();
+}, 1000);
+
+loadQuestion();
+</script>
+
+</body>
+</html>
